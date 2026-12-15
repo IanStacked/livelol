@@ -17,6 +17,16 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v7.0.1
 
+      # The tree this run tests: on a pull_request the checkout is the PR's merge ref, so HEAD's tree
+      # is the exact bytes of "this PR landed on main as it stands". everythingdev's merge check
+      # reads the `ci-tree-<tree>` artifact below to know which bytes CI tested.
+      - name: Read the tree under test
+        id: tree
+        run: |
+          tree="$(git rev-parse 'HEAD^{tree}')"
+          echo "name=ci-tree-$tree" >> "$GITHUB_OUTPUT"
+          echo "$tree" > "$RUNNER_TEMP/ci-tree.txt"
+
       - name: Set up Python 3.12
         uses: actions/setup-python@v7.0.0
         with:
@@ -30,6 +40,18 @@ jobs:
 
       - name: Run Pytest
         run: uv run pytest
+
+      # Only a pull_request run records, and only after the steps above passed; the reader checks
+      # the whole run was green. Failing to record is not a CI failure.
+      - name: Record the tested tree
+        if: ${{ success() && github.event_name == 'pull_request' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.tree.outputs.name }}
+          path: ${{ runner.temp }}/ci-tree.txt
+          overwrite: true
+          retention-days: 14
 
   # Validate the Dockerfile builds on every PR (build only, no push), so a broken
   # image is caught BEFORE it can merge to main.
