@@ -72,7 +72,7 @@ The bot ran on an AWS EC2 instance, deployed by GitHub Actions, until the operat
 that host down on 2026-09-28. It is hosted again on the operator's home server as a
 systemd user unit, `livelol-bot`, memory-capped at 256 MB. The unit file is
 `deploy/livelol-bot.service` plus a drop-in in `deploy/livelol-bot.service.d/`; both are
-rendered by everythingdev's `lib/host_unit.py` (re-run its install rather than editing them).
+rendered by everythingdev's `core/doors/hosting/host_unit.py` (re-run its install rather than editing them).
 The drop-in names secret variables and holds no values; a diffgate `secret-leak` hit on it is a
 known false alarm the kit-rendered file cannot carry an allow marker for (everythingdev finding
 1793877530963-2da036).
