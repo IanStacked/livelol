@@ -1,6 +1,6 @@
 # livelol-bot - a small personal service hosted as a USER-LEVEL systemd unit.
 #
-# RENDERED by `python3 lib/host_unit.py install` (header of that file says how); do not edit the
+# RENDERED by `python3 core/doors/hosting/host_unit.py install` (header of that file says how); do not edit the
 # copy by hand, re-run the command - the runtime path below is resolved from the project's
 # mise.toml at install time and a re-run rewrites it after a mise upgrade.
 # Binds nothing itself: this unit has no port (installed --no-port); PORT and HOSTNAME are not set.
